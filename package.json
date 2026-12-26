@@ -1,0 +1,24 @@
+{
+  "name": "vite-mern-app",
+  "version": "1.0.0",
+  "description": "Vite React with connecting to MongoDB, advanced authentization with upload image to cloudinary.com, cart, Notepad.",
+  "main": "index.js",
+  "scripts": {
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,yellow\" \"npm run server\" \"npm run client\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/homola046/vite-mern-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/homola046/vite-mern-app/issues"
+  },
+  "homepage": "https://github.com/homola046/vite-mern-app#readme"
+}

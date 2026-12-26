@@ -1,0 +1,13 @@
+import React from 'react'
+
+export const Wrapper = ({ children }) => {
+  return (
+    <div className='wrapper'>
+        <main style={{
+            padding: '35px 30px',
+        }}>
+            {children}
+        </main>
+    </div>
+  )
+}

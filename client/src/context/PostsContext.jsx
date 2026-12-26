@@ -1,0 +1,143 @@
+import { createContext, useContext, useState } from 'react';
+import toast from 'react-hot-toast';
+
+const PostContext = createContext();
+
+const POSTS_API_URL = (import.meta.env.VITE_POSTS_API_URL || 'http://localhost:5000/api/posts').replace(/\/$/, '');
+
+const PostProvider = ({ children }) => {
+  const [posts, setPosts] = useState([]);
+  const [singlePost, setSinglePost] = useState(null);
+  const [postLoading, setPostLoading] = useState(false);
+
+  // fetchPosts
+  const fetchPosts = async () => {
+    setPostLoading(true);
+    try {
+      const res = await fetch(`${POSTS_API_URL}/`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Unable to load posts.');
+      setPosts(data);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setPostLoading(false);
+    }
+  };
+
+  // fetchPost
+  const fetchPost = async (id) => {
+    setPostLoading(true);
+    try {
+      const res = await fetch(`${POSTS_API_URL}/${id}`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Unable to load post.');
+      setSinglePost(data);
+      return data;
+    } catch (err) {
+      toast.error(err.message);
+      return null;
+    } finally {
+      setPostLoading(false);
+    }
+  };
+
+  // addPost (accepts FormData or an object with title, content, image)
+  const addPost = async (payload) => {
+    setPostLoading(true);
+    try {
+      const isFormData = payload instanceof FormData;
+      const res = await fetch(`${POSTS_API_URL}/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
+        body: isFormData ? payload : JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to add post.');
+
+      setPosts((prev) => [data, ...prev]);
+      toast.success('Note added successfully.');
+      return true;
+    } catch (err) {
+      toast.error(err.message);
+      return false;
+    } finally {
+      setPostLoading(false);
+    }
+  };
+
+  // editPost
+  const editPost = async (id, payload) => {
+    setPostLoading(true);
+    try {
+      const isFormData = payload instanceof FormData;
+      const res = await fetch(`${POSTS_API_URL}/${id}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
+        body: isFormData ? payload : JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to edit post.');
+
+      setPosts((prev) => prev.map((post) => (post._id === id ? data : post)));
+      toast.success('Note updated successfully.');
+      return true;
+    } catch (err) {
+      toast.error(err.message);
+      return false;
+    } finally {
+      setPostLoading(false);
+    }
+  };
+
+  // deletePost
+  const deletePost = async (id) => {
+    try {
+      const res = await fetch(`${POSTS_API_URL}/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to delete post.');
+
+      setPosts((prev) => prev.filter((post) => post._id !== id));
+      toast.success('Note deleted successfully.');
+      return true;
+    } catch (err) {
+      toast.error(err.message);
+      return false;
+    }
+  };
+
+  return (
+    <PostContext.Provider
+      value={{
+        posts,
+        singlePost,
+        postLoading,
+        fetchPosts,
+        fetchPost,
+        addPost,
+        editPost,
+        deletePost,
+      }}
+    >
+      {children}
+    </PostContext.Provider>
+  );
+};
+
+export default PostProvider;
+
+export const usePosts = () => useContext(PostContext);
