@@ -6,16 +6,16 @@ import Navbar from './Navbar';
 import MobileNavbar from './MobileNavbar';
 
 export default function Header() {
-  const [isNavbar, setIsNavbar] = useState(window.innerWidth > 990);
+  const [isNavbar, setIsNavbar] = useState(window.innerWidth > 1000);
   useEffect(() => {
-      const handleResize = () => setIsNavbar(window.innerWidth > 990);
+      const handleResize = () => setIsNavbar(window.innerWidth > 1000);
       window.addEventListener('resize', handleResize);
       return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const [isMobileNavbar, setIsMobileNavbar] = useState(window.innerWidth <= 990);
+  const [isMobileNavbar, setIsMobileNavbar] = useState(window.innerWidth <= 1000);
   useEffect(() => {
-      const handleResize = () => setIsMobileNavbar(window.innerWidth <= 990);
+      const handleResize = () => setIsMobileNavbar(window.innerWidth <= 1000);
       window.addEventListener('resize', handleResize);
       return () => window.removeEventListener('resize', handleResize);
   }, []);

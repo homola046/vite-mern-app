@@ -1,25 +1,42 @@
-import { Link, NavLink } from 'react-router-dom';
+import React from 'react';
 import { useAuth } from '../context/AuthContext';
 
 import CartButton from '../components/CartButton';
 import AccountButton from '../components/AccountButton';
 import NavLinks from './NavLinks';
 
-import { FaSignOutAlt } from 'react-icons/fa';
-
-import '../styles/Navbar.css'
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <nav className='navbar'>
-      <div className='navbar-links'>
+    <nav
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '24px',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '20px',
+        }}
+      >
         <NavLinks />
       </div>
-      {user && (
-        <CartButton />
-      )}
-      <AccountButton />
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '14px',
+          borderLeft: '1px dashed #ccc',
+        }}
+      >
+        {user && <CartButton />}
+        <AccountButton />
+      </div>
     </nav>
   );
 }

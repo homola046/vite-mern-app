@@ -5,7 +5,7 @@ const NavLinks = ({ onClickLink, vertical = false }) => {
   const { user } = useAuth();
 
   const linkStyle = ({ isActive }) => ({
-    color: isActive ? '#b45309' : '#0F172A',
+    color: isActive ? '#b45309' : '#0f172a',
     textDecoration: 'none',
     fontWeight: isActive ? '700' : '500',
     fontSize: vertical ? '1.15rem' : '0.95rem',
