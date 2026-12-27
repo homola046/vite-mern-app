@@ -20,5 +20,8 @@
   "bugs": {
     "url": "https://github.com/homola046/vite-mern-app/issues"
   },
-  "homepage": "https://github.com/homola046/vite-mern-app#readme"
+  "homepage": "https://github.com/homola046/vite-mern-app#readme",
+  "dependencies": {
+    "concurrently": "^10.1.0"
+  }
 }
