@@ -1,4 +1,5 @@
 import multer from 'multer';
+import fs from 'fs';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_IMAGE_TYPES = [
@@ -16,7 +17,18 @@ const ALLOWED_IMAGE_TYPES = [
   'image/vnd.microsoft.icon' // .ico (alternativní MIME typ)
 ];
 
-const storage = multer.memoryStorage();
+if (!fs.existsSync('./uploads')) {
+  fs.mkdirSync('./uploads', { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, './uploads');
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
 
 const fileFilter = (req, file, cb) => {
   if (ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
