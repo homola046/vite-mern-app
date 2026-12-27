@@ -17,8 +17,8 @@ import Spinner from './components/UI/Spinner';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <Spinner fullPage={true} />;
-  if (!user) return <h1 style={{ height: '70vh', color: 'red', display: 'flex', alignItems: 'center', textAlign: 'center' }}>To have permission to access this page, you must log in or register.</h1>;
+  if (loading) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
   return children;
 };
 
@@ -28,8 +28,20 @@ function App() {
       <Routes>
         <Route path="/" element={<RootLayout />}>
           <Route index element={<Landing />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<DetailProduct />} />
+          <Route 
+            path="/products" 
+            element={
+              <ProtectedRoute>
+                <Products />
+              </ProtectedRoute>
+          } />
+          <Route 
+            path="/products/:id" 
+            element={
+              <ProtectedRoute>
+                 <DetailProduct />
+              </ProtectedRoute>
+          } />
           <Route path="/cart" element={<Cart />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

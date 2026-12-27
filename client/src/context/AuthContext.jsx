@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   const [toast, setToast] = useState(null);
 
   const toastTimerRef = useRef(null);
-  const timerRef = useRef(null);
+  const errorTimerRef = useRef(null);
   
   const navigate = useNavigate();
 
