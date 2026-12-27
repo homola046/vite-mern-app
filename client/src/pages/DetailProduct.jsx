@@ -32,7 +32,7 @@ const DetailProduct = () => {
     addItem(product);
     setAdded(true);
     showAuthToast('success', `${product.name} was added to cart!`);
-    setTimeout(() => setAdded(false), 5000);
+    setTimeout(() => setAdded(false), 700);
   };
 
   if (!product) {
@@ -210,7 +210,7 @@ const DetailProduct = () => {
                     >
                         {added ? 
                             <span style={{ color: 'fff', display: 'flex', alignItems: 'center', gap:'5px' }}>
-                                <FiShoppingCart size={15} /> Added!
+                                <FiShoppingCart size={15} /> Adds to Cart!
                             </span> 
                             : 
                             <span style={{ color: '#fff', display: 'flex', alignItems: 'center', gap:'5px' }}>

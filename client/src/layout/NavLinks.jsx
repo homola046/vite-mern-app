@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const NavLinks = ({ onClickLink, vertical = false }) => {
+const NavLinks = ({ onClickLink }) => {
   const { user } = useAuth();
 
   const linkStyle = ({ isActive }) => ({

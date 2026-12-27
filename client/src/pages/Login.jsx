@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 import { Link, useNavigate } from 'react-router-dom';
+
+import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 import { validateLogin } from '../utils/validateForms';
@@ -14,7 +16,9 @@ import { Error } from '../components/UI/Error';
 import { FiMail, FiLock } from 'react-icons/fi';
 
 const Login = () => {
-  const { login, loading, loadButton, error, hideError } = useAuth();
+  const { login, loading, loadButton } = useAuth();
+  const { error, hideError } = useApp();
+  
   const navigate = useNavigate();
 
   const [values, setValues] = useState({
@@ -75,7 +79,7 @@ const Login = () => {
             }}>
             <div style={{ textAlign: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: '1.25rem' }}>
                 <h2 style={{ margin: '0 0 0.4rem 0', color: '#0f172a', fontSize: '20px' }}>Client Sign In</h2>
-                <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>Access your Aurelia Electro private portal</p>
+                <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>Access your UNDERCODE Artist private portal</p>
                 <div style={{
                     marginTop:'15px'
                 }}>

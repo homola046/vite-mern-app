@@ -28,14 +28,19 @@ const AccountButton = () => {
         <Link
           to="/register"
           style={{
-            backgroundColor: '#c5a059',
-            color: '#0F172A',
-            padding: '0.45rem 0.95rem',
-            borderRadius: '4px',
-            textDecoration: 'none',
-            fontSize: '0.9rem',
-            fontWeight: '700',
-          }}
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '9px 18px',
+            backgroundColor: '#0F172A',
+            color: '#FDFBF7',
+            border: '1px solid #0F172A',
+            borderRadius: '6px',
+            fontSize: '0.86rem',
+            fontWeight: '500',
+            letterSpacing: '0.05em',
+            cursor: 'pointer',
+                  }}
         >
           Register
         </Link>

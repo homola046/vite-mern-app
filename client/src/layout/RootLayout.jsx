@@ -1,13 +1,46 @@
+import { useState, useEffect, useCallback } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useApp } from '../context/AppContext';
 
 import Header from './Header';
-import Alert from '../components/UI/Alert';
+import MenuOverlay from './MenuOverlay';
+
 import Spinner from '../components/UI/Spinner';
 import { Toast } from '../components/UI/Toast';
 
 const RootLayout = () => {
-  const { toast, hideToast, loading } = useAuth();
+  const { loading } = useAuth();
+  const { toast, hideToast }  = useApp();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const toggleMenu = useCallback(() => {
+    setIsMenuOpen((prev) => !prev);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
+
+  // Close MenuOverlay on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && isMenuOpen) {
+        closeMenu();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen, closeMenu]);
+
+  // Prevent background scrolling when MenuOverlay is open
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? 'hidden' : 'unset';
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMenuOpen]);
 
   return (
     <div style={{
@@ -18,7 +51,6 @@ const RootLayout = () => {
       color: '#0f172a',
       fontFamily: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     }}>
-      <Header />
       {toast && (
         <Toast
           type={toast.type}
@@ -26,6 +58,15 @@ const RootLayout = () => {
           onClose={hideToast}
         />
       )}
+      <Header
+        isMenuOpen={isMenuOpen}
+        onToggleMenu={toggleMenu}
+        onCloseMenu={closeMenu}
+      />
+      <MenuOverlay
+        isOpen={isMenuOpen}
+        onClose={closeMenu}
+      />
 
       <main style={{ flexGrow: 1, width: '100%', maxWidth: '1280px', margin: '0 auto' }}>
         {loading ? <Spinner fullPage={true} size={50} /> : <Outlet />}

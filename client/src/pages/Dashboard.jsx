@@ -35,6 +35,7 @@ const Dashboard = () => {
     const file = e.target.files[0];
     if (file) {
       await uploadAvatar(file);
+      await fetchPosts();
     }
   };
 
@@ -104,7 +105,6 @@ const Dashboard = () => {
                 </label>
               </div>
             </div>
-            <button onClick={logout} style={{ padding: '8px 16px', cursor: 'pointer' }}>Logout</button>
           </section>
 
           {/* 2. ADD NEW NOTE */}

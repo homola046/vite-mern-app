@@ -16,7 +16,7 @@ const AccountDropdown = ({ user, closeDropdown }) => {
       zIndex: 1000,
       overflow: 'hidden',
     }}>
-      <div style={{ padding: '0.85rem 1rem', borderBottom: '1px solid #f1f5f9', backgroundColor: '#f8fafc' }}>
+      <div style={{ padding: '0.85rem 1rem' }}>
         <p style={{ margin: 0, fontWeight: '700', color: '#0f172a', fontSize: '0.9rem' }}>
           {user.name} {user.surname}
         </p>

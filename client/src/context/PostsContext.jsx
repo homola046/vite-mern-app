@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import toast from 'react-hot-toast';
+import { useApp } from './AppContext';
 
 const PostContext = createContext();
 
@@ -7,6 +7,8 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replac
 const POSTS_API_URL = `${API_URL}/api/posts`;
 
 const PostProvider = ({ children }) => {
+  const { showToast, showError } = useApp();
+  
   const [posts, setPosts] = useState([]);
   const [singlePost, setSinglePost] = useState(null);
   const [postLoading, setPostLoading] = useState(false);
@@ -75,7 +77,7 @@ const PostProvider = ({ children }) => {
       if (!res.ok) throw new Error(data.message || 'Failed to add post.');
 
       setPosts((prev) => [data, ...prev]);
-      toast.success('Note added successfully.');
+      showToast('postsuccess', 'Note added successfully.');
       return true;
     } catch (err) {
       toast.error(err.message);
@@ -101,7 +103,7 @@ const PostProvider = ({ children }) => {
       if (!res.ok) throw new Error(data.message || 'Failed to edit post.');
 
       setPosts((prev) => prev.map((post) => (post._id === id ? data : post)));
-      toast.success('Note updated successfully.');
+      showToast('postsuccess', 'Note updated successfully.');
       return true;
     } catch (err) {
       toast.error(err.message);
@@ -123,7 +125,7 @@ const PostProvider = ({ children }) => {
       if (!res.ok) throw new Error(data.message || 'Failed to delete post.');
 
       setPosts((prev) => prev.filter((post) => post._id !== id));
-      toast.success('Note deleted successfully.');
+      showToast('postsuccess', 'Note deleted successfully.');
       return true;
     } catch (err) {
       toast.error(err.message);

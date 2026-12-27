@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { useApp } from './AppContext';
+
 const AuthContext = createContext();
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
@@ -8,6 +10,7 @@ const STORAGE_USER_KEY = 'user';
 const UPLOAD_FIELD_NAME = 'image';
 
 export const AuthProvider = ({ children }) => {
+  const { showToast, showError } = useApp();
   const [user, setUser] = useState(() => {
     try {
       const savedUser = localStorage.getItem(STORAGE_USER_KEY);
@@ -20,39 +23,9 @@ export const AuthProvider = ({ children }) => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadButton, setLoadButton] = useState(false);
-  const [error, setError] = useState(null);
-  const [toast, setToast] = useState(null);
-
-  const toastTimerRef = useRef(null);
-  const errorTimerRef = useRef(null);
   
   const navigate = useNavigate();
 
-  const hideToast = () => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast(null);
-  };
-
-  const showAuthToast = (type, message, duration = 5000) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ type, message });
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, duration);
-  };
-
-  const hideError = () => {
-    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-    setError(null);
-  };
-
-  const showAuthError = (type, message, duration = 5000) => {
-    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-    setError({ type, message });
-    errorTimerRef.current = setTimeout(() => {
-      setError(null);
-    }, duration);
-  };
 
   const parseResponse = async (res) => {
     const text = await res.text();
@@ -93,7 +66,7 @@ export const AuthProvider = ({ children }) => {
       if (!res.ok) throw new Error(data.message || 'Unable to load member directory.');
       setUsers(data);
     } catch (err) {
-      showAuthError('error', err.message);
+      showError('autherror', err.message);
     }
   };
 
@@ -116,10 +89,10 @@ export const AuthProvider = ({ children }) => {
 
       setUser(data);
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(data));
-      showAuthToast('success', 'Welcome. Your membership profile has been created.');
+      showToast('authsuccess', 'Welcome. Your membership profile has been created.');
       return true;
     } catch (err) {
-      showAuthError('error', err.message);
+      showError('autherror', err.message);
       return false;
     } finally {
       setLoading(false);
@@ -145,10 +118,10 @@ export const AuthProvider = ({ children }) => {
 
       setUser(data);
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(data));
-      showAuthToast('success', 'Welcome back. Your session is now active.');
+      showToast('authsuccess', 'Welcome back. Your session is now active.');
       return true;
     } catch (err) {
-      showAuthError('error', err.message);
+      showError('autherror', err.message);
       return false;
     } finally {
       setLoading(false);
@@ -169,9 +142,9 @@ export const AuthProvider = ({ children }) => {
       const data = await parseResponse(res);
       if (!res.ok) throw new Error('Sign-out failed.');
 
-      showAuthToast('success', 'You have been signed out gracefully.');
+      showToast('authsuccess', 'You have been signed out gracefully.');
     } catch (err) {
-      showAuthError('error', err.message);
+      showError('autherror', err.message);
     } finally {
       setUser(null);
       setUsers([]);
@@ -212,10 +185,10 @@ export const AuthProvider = ({ children }) => {
         setUser(updatedUser);
         localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updatedUser));
       }
-      showAuthToast('success', 'Portrait uploaded to Cloudinary successfully.');
+      showToast('authsuccess', 'Portrait uploaded to Cloudinary successfully.');
       return data.imageUrl;
     } catch (err) {
-      showAuthError('error', err.message);
+      showError('autherror', err.message);
       return null;
     }
   };
@@ -231,11 +204,6 @@ export const AuthProvider = ({ children }) => {
         users,
         loading,
         loadButton,
-        error,
-        hideError,
-        toast,
-        showAuthToast,
-        hideToast,
         getcurrentuser,
         fetchallusers,
         uploadAvatar,

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-import { useAuth } from '../context/AuthContext';
+import { useApp } from '../context/AppContext';
 import { useCart } from '../context/CartContext';
 
 import Loader from './UI/Loader';
@@ -9,7 +9,7 @@ import Loader from './UI/Loader';
 import { FiStar, FiShoppingCart } from 'react-icons/fi';
 
 const ProductCard = ({ product }) => {
-  const { showAuthToast } = useAuth();
+  const { showToast } = useApp();
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(true);
@@ -17,8 +17,8 @@ const ProductCard = ({ product }) => {
   const handleAdd = () => {
     addItem(product);
     setAdded(true);
-    showAuthToast('success', `${product.name} was added to cart!`);
-    setTimeout(() => setAdded(false), 5000);
+    showToast('cartsuccess', `${product.name} was added to cart!`);
+    setTimeout(() => setAdded(false), 700);
   };
 
   return (

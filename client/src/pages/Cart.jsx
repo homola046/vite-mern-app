@@ -68,16 +68,16 @@ const Cart = () => {
                 </p>
                 </div>
                 <button
-                onClick={clearCart}
-                style={{
-                    background: 'none',
-                    border: '1px solid #dc2626',
-                    color: '#dc2626',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontWeight: '600'
-                }}
+                  onClick={clearCart}
+                  style={{
+                      background: 'none',
+                      border: '1px solid #dc2626',
+                      color: '#dc2626',
+                      padding: '0.5rem 1rem',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontWeight: '600'
+                  }}
                 >
                   Clear Cart
                 </button>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 import { validateRegister } from '../utils/validateForms';
@@ -14,7 +15,8 @@ import { Error } from '../components/UI/Error';
 import { FiUser, FiMail, FiLock, FiCalendar, FiImage } from 'react-icons/fi';
 
 const Register = () => {
-  const { register, uploadAvatar, loading, loadButton, error, hideError } = useAuth();
+  const { register, uploadAvatar, loading, loadButton } = useAuth();
+  const { error, hideError } = useApp();
   const navigate = useNavigate();
 
   const [values, setValues] = useState({
@@ -117,7 +119,7 @@ const Register = () => {
         }}>
             <div style={{ textAlign: 'center', marginBottom: '2rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '1.25rem' }}>
                 <h2 style={{ margin: '0 0 0.4rem 0', color: '#0f172a', fontSize: '20px' }}>Client Registration</h2>
-                <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>Establish your personal profile at Aurelia Electro</p>
+                <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>Establish your personal profile at UNDERCODE Artist</p>
                 <div style={{
                     marginTop:'15px'
                 }}>

@@ -1,53 +1,79 @@
-import React, { useEffect, useState } from 'react';
-
-import Logo from '../components/UI/Logo';
+import React, { useState, useEffect } from 'react';
 
 import Navbar from './Navbar';
 import MobileNavbar from './MobileNavbar';
 
-export default function Header() {
-  const [isNavbar, setIsNavbar] = useState(window.innerWidth > 1000);
-  useEffect(() => {
-      const handleResize = () => setIsNavbar(window.innerWidth > 1000);
-      window.addEventListener('resize', handleResize);
-      return () => window.removeEventListener('resize', handleResize);
-  }, []);
+import Logo from '../components/UI/Logo';
 
-  const [isMobileNavbar, setIsMobileNavbar] = useState(window.innerWidth <= 1000);
+const DESKTOP_BREAKPOINT = 850;
+
+export default function Header({
+  isMenuOpen,
+  onToggleMenu,
+  onCloseMenu,
+}) {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_BREAKPOINT : true
+  );
+
   useEffect(() => {
-      const handleResize = () => setIsMobileNavbar(window.innerWidth <= 1000);
-      window.addEventListener('resize', handleResize);
-      return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    const handleResize = () => {
+      const desktop = window.innerWidth >= DESKTOP_BREAKPOINT;
+      setIsDesktop(desktop);
+
+      if (desktop && isMenuOpen) {
+        onCloseMenu();
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMenuOpen, onCloseMenu]);
 
   return (
-    <header
-      style={{
-        background: '#fff',
-        backdropFilter: 'blur(8px)',
-        borderBottom: '1px dashed #999',
-        padding: '0 36px',
-        height: '80px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-      }}
-    >
-      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
+    <header style={styles.header}>
+      <div style={styles.container}>
         <Logo />
-      </div>
 
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        {isNavbar && (
+        {isDesktop ? (
           <Navbar />
-        )}
-        {isMobileNavbar && (
-          <MobileNavbar />
+        ) : (
+          <MobileNavbar
+            isMenuOpen={isMenuOpen}
+            onToggleMenu={onToggleMenu}
+          />
         )}
       </div>
     </header>
   );
 }
+
+const styles = {
+  header: {
+    position: 'sticky',
+    top: 0,
+    zIndex: 1001,
+    height: '72px',
+    backgroundColor: 'rgba(253, 251, 247, 0.92)',
+    backdropFilter: 'blur(10px)',
+    borderBottom: '1px solid #E8E2D9',
+    color: '#1C1B19',
+  },
+  container: {
+    maxWidth: '1200px',
+    height: '100%',
+    margin: '0 auto',
+    padding: '0 24px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  brand: {
+    fontSize: '1.2rem',
+    fontWeight: '500',
+    letterSpacing: '0.22em',
+    textDecoration: 'none',
+    color: '#1C1B19',
+    fontFamily: 'Georgia, "Times New Roman", serif',
+  },
+};
