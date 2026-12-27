@@ -9,29 +9,6 @@ import Loader from '../components/UI/Loader';
 
 import { FiUpload, FiEdit2, FiTrash2, FiPlusCircle, FiUsers, FiUserCheck } from 'react-icons/fi';
 
-const s = {
-  wrap: { display: 'flex', flexDirection: 'column', gap: '2rem' },
-  card: { backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '1.75rem', boxShadow: '0 4px 12px rgba(15,23,42,0.05)' },
-  h2Row: { display: 'flex', alignItems: 'center', gap: '0.6rem', borderBottom: '2px solid #c5a059', paddingBottom: '0.7rem', marginBottom: '1.25rem' },
-  h2: { margin: 0, fontSize: '1.35rem', color: '#0f172a' },
-  avatar: { width: '130px', height: '130px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #c5a059' },
-  uploadBtn: { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', backgroundColor: '#0f172a', color: '#fff', padding: '0.45rem 0.85rem', borderRadius: '4px', fontSize: '0.8rem', cursor: 'pointer' },
-  infoGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.85rem', flex: 1 },
-  infoBox: { padding: '0.8rem', backgroundColor: '#f8fafc', borderRadius: '4px', border: '1px solid #e2e8f0' },
-  label: { fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase' },
-  val: { margin: '0.2rem 0 0', fontWeight: '700', color: '#0f172a', fontSize: '1rem' },
-  usersGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' },
-  userCard: { display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '0.9rem', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: '#f8fafc' },
-  smallAvatar: { width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #c5a059' },
-  form: { display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', border: '1px solid #e2e8f0' },
-  input: { padding: '0.65rem', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '0.95rem', fontFamily: 'inherit' },
-  btnPrimary: { display: 'inline-flex', alignItems: 'center', gap: '0.45rem', backgroundColor: '#0f172a', color: '#c5a059', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '4px', fontWeight: '700', cursor: 'pointer' },
-  btnCancel: { backgroundColor: '#e2e8f0', color: '#334155', border: 'none', padding: '0.6rem 1rem', borderRadius: '4px', cursor: 'pointer' },
-  postCard: { padding: '1.1rem', border: '1px solid #e2e8f0', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' },
-  iconBtn: { background: 'none', border: '1px solid #cbd5e1', padding: '0.35rem', borderRadius: '4px', cursor: 'pointer', color: '#0f172a' },
-  delBtn: { background: 'none', border: '1px solid #fecaca', padding: '0.35rem', borderRadius: '4px', cursor: 'pointer', color: '#dc2626' }
-};
-
 const Dashboard = () => {
   const { user, users, fetchallusers, uploadAvatar, loading: authLoading, logout } = useAuth();
   const { posts, fetchPosts, addPost, editPost, deletePost, postLoading } = usePosts();

@@ -7,29 +7,23 @@ import { checkPostOwner } from '../middleware/post.js';
 
 const router = express.Router();
 
-const streamToCloudinary = (fileBuffer) => {
+const uploadPostImage = async (filePath) => {
   cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
   });
 
-  return new Promise((resolve, reject) => {
-    const uploadStream = cloudinary.uploader.upload_stream(
-      {
-        folder: 'mern_posts',
-        resource_type: 'image',
-      },
-      (error, result) => {
-        if (error) {
-          console.error('[Cloudinary Error]:', error);
-          return reject(new Error(`Cloudinary: ${error.message}`));
-        }
-        resolve(result.secure_url);
-      }
-    );
-    uploadStream.end(fileBuffer);
+  const result = await cloudinary.uploader.upload(filePath, {
+    folder: 'mern_posts',
+    resource_type: 'image',
   });
+
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+
+  return result.secure_url;
 };
 
 // GET /api/posts – get all notes/posts
@@ -59,12 +53,13 @@ router.post('/', protect, upload.single('image'), async (req, res) => {
     const { title, content, image } = req.body;
 
     if (!title || !content) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
       return res.status(400).json({ message: 'Title and content are required.' });
     }
 
     let finalImageUrl = image || '';
     if (req.file) {
-      finalImageUrl = await streamToCloudinary(req.file.buffer);
+      finalImageUrl = await uploadPostImage(req.file.path);
     }
 
     const post = await Post.create({
@@ -91,7 +86,7 @@ router.put('/:id', protect, checkPostOwner, upload.single('image'), async (req, 
     const post = req.post; // Loaded from the checkPostOwner middleware
 
     if (req.file) {
-      post.image = await streamToCloudinary(req.file.buffer);
+      post.image = await uploadPostImage(req.file.path);
     }
 
     post.title = title || post.title;
@@ -100,6 +95,9 @@ router.put('/:id', protect, checkPostOwner, upload.single('image'), async (req, 
     const updatedPost = await post.save();
     res.json(updatedPost);
   } catch (error) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
     res.status(500).json({ message: error.message || 'Failed to update post.' });
   }
 });

@@ -3,22 +3,33 @@ import toast from 'react-hot-toast';
 
 const PostContext = createContext();
 
-const POSTS_API_URL = (import.meta.env.VITE_POSTS_API_URL || 'http://localhost:5000/api/posts').replace(/\/$/, '');
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+const POSTS_API_URL = `${API_URL}/api/posts`;
 
 const PostProvider = ({ children }) => {
   const [posts, setPosts] = useState([]);
   const [singlePost, setSinglePost] = useState(null);
   const [postLoading, setPostLoading] = useState(false);
 
+  const parseResponse = async (res) => {
+    const text = await res.text();
+    try {
+      return text ? JSON.parse(text) : {};
+    } catch {
+      console.error('Server nevrátil JSON, ale:', text);
+      throw new Error(`Chyba serveru (${res.status}): Neplatná odpověď.`);
+    }
+  };
+
   // fetchPosts
   const fetchPosts = async () => {
     setPostLoading(true);
     try {
-      const res = await fetch(`${POSTS_API_URL}/`, {
+      const res = await fetch(`${POSTS_API_URL}`, {
         method: 'GET',
         credentials: 'include',
       });
-      const data = await res.json();
+      const data = await parseResponse(res);
       if (!res.ok) throw new Error(data.message || 'Unable to load posts.');
       setPosts(data);
     } catch (err) {
@@ -36,7 +47,7 @@ const PostProvider = ({ children }) => {
         method: 'GET',
         credentials: 'include',
       });
-      const data = await res.json();
+      const data = await parseResponse(res);
       if (!res.ok) throw new Error(data.message || 'Unable to load post.');
       setSinglePost(data);
       return data;
@@ -48,19 +59,19 @@ const PostProvider = ({ children }) => {
     }
   };
 
-  // addPost (accepts FormData or an object with title, content, image)
+  // addPost
   const addPost = async (payload) => {
     setPostLoading(true);
     try {
       const isFormData = payload instanceof FormData;
-      const res = await fetch(`${POSTS_API_URL}/`, {
+      const res = await fetch(`${POSTS_API_URL}`, {
         method: 'POST',
         credentials: 'include',
         headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
         body: isFormData ? payload : JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = await parseResponse(res);
       if (!res.ok) throw new Error(data.message || 'Failed to add post.');
 
       setPosts((prev) => [data, ...prev]);
@@ -86,7 +97,7 @@ const PostProvider = ({ children }) => {
         body: isFormData ? payload : JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = await parseResponse(res);
       if (!res.ok) throw new Error(data.message || 'Failed to edit post.');
 
       setPosts((prev) => prev.map((post) => (post._id === id ? data : post)));
@@ -108,7 +119,7 @@ const PostProvider = ({ children }) => {
         credentials: 'include',
       });
 
-      const data = await res.json();
+      const data = await parseResponse(res);
       if (!res.ok) throw new Error(data.message || 'Failed to delete post.');
 
       setPosts((prev) => prev.filter((post) => post._id !== id));

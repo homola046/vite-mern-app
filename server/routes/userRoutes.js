@@ -9,33 +9,7 @@ import { upload } from '../middleware/multer.js';
 
 const router = express.Router();
 
-// V server/routes/userRoutes.js nahraďte streamToCloudinary tímto kódem:
-const streamToCloudinary = (fileBuffer) => {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
-
-  return new Promise((resolve, reject) => {
-    const uploadStream = cloudinary.uploader.upload_stream(
-      {
-        folder: 'mern_users',
-        resource_type: 'image',
-      },
-      (error, result) => {
-        if (error) {
-          console.error('[Cloudinary Error]:', error);
-          return reject(new Error(`Cloudinary: ${error.message}`));
-        }
-        resolve(result.secure_url);
-      }
-    );
-    uploadStream.end(fileBuffer);
-  });
-};
-
-// sendTokenCookie – configured for cross-origin cookie persistence on Vercel
+// Sjednocené nastavení cookie 'jwt'
 const sendTokenCookie = (res, userId) => {
   const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
     expiresIn: '7d',
@@ -45,10 +19,10 @@ const sendTokenCookie = (res, userId) => {
 
   res.cookie('jwt', token, {
     httpOnly: true,
-    secure: isProd, // Mandatory for HTTPS on Vercel
-    sameSite: isProd ? 'none' : 'lax', // Required for cross-domain cookies between Vercel apps
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
     path: '/',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
 
@@ -59,29 +33,49 @@ router.post('/upload', upload.single('image'), async (req, res) => {
       return res.status(400).json({ message: 'No image file provided.' });
     }
 
-    const imageUrl = await streamToCloudinary(req.file.buffer);
+    // Nastavení Cloudinary z proměnných prostředí (.env / Render Environment)
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+    });
 
-    const token = req.cookies.jwt;
+    // 1. Nahrání souboru z disku (req.file.path) do Cloudinary
+    const result = await cloudinary.uploader.upload(req.file.path, {
+      folder: 'mern_users',
+    });
+
+    // 2. Smazání dočasného souboru z disku
+    if (fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
+
+     // 3. Pokud má uživatel platnou cookie 'jwt' (změna fotky v Dashboardu), aktualizujeme ho v DB
+    let updatedUser = null;
+    const token = req.cookies?.jwt;
     if (token) {
       try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const updatedUser = await User.findByIdAndUpdate(
+        updatedUser = await User.findByIdAndUpdate(
           decoded.userId,
-          { image: imageUrl },
+          { image: result.secure_url },
           { new: true }
-        );
-        if (updatedUser) {
-          return res.status(200).json({ 
-            messsage: 'Image upload...',
-            imageUrl, 
-            user: updatedUser 
-          });
-        }
-      } catch (_) {}
+        ).select('-password');
+      } catch (err) {
+        // Neplatný token ignorujeme, vrátíme alespoň imageUrl
+      }
     }
 
-    res.status(200).json({ imageUrl });
+    return res.status(200).json({
+      message: 'Obrázek byl úspěšně nahrán',
+      imageUrl: result.secure_url,
+      user: updatedUser, // Bude vyplněno v Dashboardu, null při registraci
+    });
+
   } catch (error) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
     res.status(500).json({ message: error.message || 'Cloudinary upload failed.' });
   }
 });
@@ -92,20 +86,34 @@ router.post('/register', upload.single('image'), async (req, res) => {
     const { name, surname, email, age, password, confirmPassword, image } = req.body;
 
     if (!name || !surname || !email || !age || !password || !confirmPassword) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
       return res.status(400).json({ message: 'Please fill in all required fields.' });
     }
     if (password !== confirmPassword) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
       return res.status(400).json({ message: 'Passwords do not match.' });
     }
 
+    // Nastavení Cloudinary z proměnných prostředí (.env / Render Environment)
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+    });
+
     const userExists = await User.findOne({ email });
     if (userExists) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
       return res.status(400).json({ message: 'Email is already registered.' });
     }
 
     let finalImageUrl = image;
     if (req.file) {
-      finalImageUrl = await streamToCloudinary(req.file.buffer);
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        folder: 'mern_users',
+      });
+      finalImageUrl = result.secure_url;
+      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -129,9 +137,11 @@ router.post('/register', upload.single('image'), async (req, res) => {
       email: user.email,
       age: user.age,
       image: user.image,
-      password: user.password,
     });
   } catch (error) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
     res.status(500).json({ message: error.message || 'Registration failed.' });
   }
 });
@@ -151,7 +161,6 @@ router.post('/login', async (req, res) => {
         email: user.email,
         age: user.age,
         image: user.image,
-        password: user.password,
       });
     } else {
       res.status(401).json({ message: 'Invalid email or password.' });
@@ -177,7 +186,7 @@ router.post('/logout', (req, res) => {
 // GET /api/users/me
 router.get('/me', protect, async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).select('-password');
     res.json(user);
   } catch (error) {
     res.status(500).json({ message: 'Unable to retrieve profile.' });

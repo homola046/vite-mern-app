@@ -1,40 +1,43 @@
 import multer from 'multer';
+import path from 'path';
 import fs from 'fs';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_IMAGE_TYPES = [
-  'image/jpeg',      // .jpg, .jpeg
-  'image/png',       // .png
-  'image/webp',      // .webp (moderní webový formát)
-  'image/avif',      // .avif (nejnovější úsporný formát)
-  'image/gif',       // .gif (animace)
-  'image/svg+xml',   // .svg (vektory - vymaž, pokud nechceš riziko XSS)
-  'image/bmp',       // .bmp
-  'image/tiff',      // .tiff, .tif
-  'image/heic',      // .heic (fotky z iPhonu - Cloudinary je umí převést)
-  'image/heif',      // .heif (fotky z iPhonu)
-  'image/x-icon',    // .ico (ikony)
-  'image/vnd.microsoft.icon' // .ico (alternativní MIME typ)
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+  'image/svg+xml',
+  'image/bmp',
+  'image/tiff',
+  'image/heic',
+  'image/heif',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
 ];
 
-if (!fs.existsSync('./uploads')) {
-  fs.mkdirSync('./uploads', { recursive: true });
-}
-
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, './uploads');
+  destination: (req, file, cb) => {
+    const uploadDir = './uploads';
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
   },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + '-' + file.originalname);
-  }
+  filename: (req, file, cb) => {
+    const userId = req.user?._id || 'new';
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${userId}-${Date.now()}${ext}`);
+  },
 });
 
 const fileFilter = (req, file, cb) => {
   if (ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Nepodporovany format. Povoleno jsou vsak vsechny formaty.'), false);
+    cb(new Error('Nepodporovaný formát obrázku.'), false);
   }
 };
 

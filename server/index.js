@@ -9,7 +9,6 @@ import postRoutes from './routes/postRoutes.js';
 dotenv.config();
 
 const app = express();
-// Essential for Vercel's reverse proxy so Secure + SameSite=None cookies work
 app.set('trust proxy', 1);
 
 const allowedOrigins = [
@@ -22,19 +21,18 @@ const allowedOrigins = [
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow tools with no origin (Postman, curl)
     if (!origin) return callback(null, true);
 
-    // Allow your exact Vercel production URL + any Vercel preview branch URLs
     const isVercelPreview = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
+    const isRenderApp = /^https:\/\/[a-zA-Z0-9-]+\.onrender\.com$/.test(origin);
 
-    if (allowedOrigins.includes(origin) || isVercelPreview) {
+    if (allowedOrigins.includes(origin) || isVercelPreview || isRenderApp) {
       callback(null, true);
     } else {
       callback(new Error(`CORS blocked origin: ${origin}`));
     }
   },
-  credentials: true, // Required for cookies (JWT) across Vercel domains
+  credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: [
     'Content-Type',
@@ -69,6 +67,12 @@ app.use('/api/posts', postRoutes);
 
 app.get('/api', (req, res) => {
   res.status(200).json({ status: 'OK', env: process.env.NODE_ENV });
+});
+
+// Zachycení chyb z Multeru (např. překročení 5 MB nebo nepodporovaný formát), aby zůstaly CORS hlavičky
+app.use((err, req, res, next) => {
+  console.error('[Server Error]:', err.message);
+  res.status(err.status || 400).json({ message: err.message || 'Server error.' });
 });
 
 const PORT = process.env.PORT || 5000;
