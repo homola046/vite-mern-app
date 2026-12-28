@@ -61,6 +61,7 @@ const styles = {
   navLink: {
     textDecoration: 'none',
     fontSize: '0.92rem',
+    fontFamily: 'Space Grotesk, sans-serif',
     letterSpacing: '0.04em',
     padding: '6px 2px',
     transition: 'color 0.2s ease, border-color 0.2s ease',
