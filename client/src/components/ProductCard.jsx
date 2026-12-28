@@ -18,13 +18,13 @@ const ProductCard = ({ product }) => {
     addItem(product);
     setAdded(true);
     showToast('cartsuccess', `${product.name} was added to cart!`);
-    setTimeout(() => setAdded(false), 700);
+    setTimeout(() => setAdded(false), 1000);
   };
 
   return (
     <div style={{
-      background: '#fff',
-      border: '1px solid #999',
+      background: '#f8fafc',
+      border: '1px dashed #999',
       borderRadius: '6px',
       overflow: 'hidden',
       display: 'flex',
@@ -38,7 +38,7 @@ const ProductCard = ({ product }) => {
             top: '12px',
             left: '12px',
             background: '#0f172a',
-            color: '#c5a059',
+            color: '#b45309',
             padding: '5px 10px',
             fontSize: '12px',
             letterSpacing: '0.5px',
@@ -103,7 +103,7 @@ const ProductCard = ({ product }) => {
           >
             {added ? 
               <span style={{ color: 'fff', display: 'flex', alignItems: 'center', gap:'5px' }}>
-                <FiShoppingCart size={15} /> Added!
+                <FiShoppingCart size={15} /> Adds to Cart!
               </span> 
               : 
               <span style={{ color: '#fff', display: 'flex', alignItems: 'center', gap:'5px' }}>

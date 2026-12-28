@@ -87,9 +87,9 @@ const Dashboard = () => {
 
   return (
     <Wrapper>
-        <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '20px', fontFamily: 'sans-serif' }}>
+        <div style={{ maxWidth: '1000px', margin: '0 auto', fontFamily: 'sans-serif' }}>
           {/* 1. LOGGED-IN USER PROFILE */}
-          <section style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', border: '1px solid #ddd', borderRadius: '8px', marginBottom: '30px' }}>
+          <section style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', border: '1px dashed #999', borderRadius: '8px', marginBottom: '30px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
               <img
                 src={user.image || 'https://placeholder.com'}
@@ -98,7 +98,7 @@ const Dashboard = () => {
               />
               <div>
                 <h2 style={{ margin: '0 0 5px 0' }}>{user.name} {user.surname}</h2>
-                <p style={{ margin: '0 0 5px 0', color: '#555' }}>Email: {user.email} | Age: {user.age}</p>
+                <p style={{ width: '100%', margin: '0 0 5px 0', color: '#555' }}>Email: {user.email} | Age: {user.age}</p>
                 <label style={{ fontSize: '13px', color: '#0066cc', cursor: 'pointer' }}>
                   Change profile picture
                   <input type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
@@ -109,7 +109,7 @@ const Dashboard = () => {
 
           {/* 2. ADD NEW NOTE */}
           <section style={{ padding: '20px', border: '1px solid #ddd', borderRadius: '8px', marginBottom: '30px' }}>
-            <h3>Add New Note</h3>
+            <h1>Add New Note</h1>
             <form onSubmit={handleCreatePost} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <input
                 type="text"
@@ -150,6 +150,7 @@ const Dashboard = () => {
                     {editingId === post._id ? (
                       /* Edit Mode */
                       <form onSubmit={(e) => handleUpdatePost(e, post._id)} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <h1>Edit Note</h1>
                         <input
                           type="text"
                           value={editTitle}
@@ -170,8 +171,8 @@ const Dashboard = () => {
                           onChange={(e) => setEditImage(e.target.files[0])}
                         />
                         <div style={{ display: 'flex', gap: '10px' }}>
-                          <button type="submit" disabled={postLoading}>Save Changes</button>
-                          <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                          <button type="submit" disabled={postLoading} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>Save Changes</button>
+                          <button type="button" onClick={() => setEditingId(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>Cancel</button>
                         </div>
                       </form>
                     ) : (
@@ -187,28 +188,27 @@ const Dashboard = () => {
                             <div>
                               <strong>{post.autorName}</strong>
                               <span style={{ fontSize: '12px', color: '#666', marginLeft: '8px' }}>
-                                ({post.autorEmail}, {post.autorAge} yrs)
+                                ({post.autorEmail}, {post.autorAge} years)
                               </span>
                             </div>
                           </div>
-
-                          {/* Buttons are rendered only for the post author */}
-                          {isOwner && (
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                              <button onClick={() => startEditing(post)} style={{ cursor: 'pointer' }}>Edit</button>
-                              <button onClick={() => deletePost(post._id)} style={{ cursor: 'pointer', color: 'red' }}>Delete</button>
-                            </div>
-                          )}
                         </div>
 
                         <h4 style={{ margin: '0 0 8px 0' }}>{post.title}</h4>
                         <p style={{ margin: '0 0 10px 0', whiteSpace: 'pre-wrap' }}>{post.content}</p>
+                        {/* Buttons are rendered only for the post author */}
                         {post.image && (
                           <img
                             src={post.image}
                             alt={post.title}
                             style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: '6px' }}
                           />
+                        )}
+                        {isOwner && (
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <button onClick={() => startEditing(post)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>Edit</button>
+                            <button onClick={() => deletePost(post._id)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>Delete</button>
+                          </div>
                         )}
                       </>
                     )}

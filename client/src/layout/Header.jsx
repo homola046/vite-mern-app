@@ -54,9 +54,9 @@ const styles = {
     top: 0,
     zIndex: 1001,
     height: '72px',
-    backgroundColor: 'rgba(253, 251, 247, 0.92)',
+    background: 'rgba(253, 251, 247, 0.92)',
     backdropFilter: 'blur(10px)',
-    borderBottom: '1px solid #E8E2D9',
+    borderBottom: '1px dashed #999',
     color: '#1C1B19',
   },
   container: {

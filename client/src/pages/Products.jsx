@@ -37,7 +37,7 @@ const Products = () => {
         <div>
             <div style={{ marginBottom: '1.75rem' }}>
                 <h1 style={{ margin: '0 0 0.4rem 0', color: '#0f172a', fontSize: '2rem' }}>
-                Electrical Engineering Catalog
+                Artist Catalog
                 </h1>
                 <p style={{ margin: 0, color: '#64748b' }}>
                 Select from our exclusive range of laboratory, measurement, and high-fidelity audio equipment.
@@ -58,9 +58,9 @@ const Products = () => {
                 <div style={{
                   textAlign: 'center',
                   padding: '4rem',
-                  backgroundColor: '#ffffff',
+                  background: '#f8fafc',
                   borderRadius: '8px',
-                  border: '1px solid #e2e8f0'
+                  border: '1px solid #999'
                 }}>
                 <p style={{ color: '#64748b', fontSize: '1.1rem' }}>
                     No instruments match your current filter criteria.

@@ -9,10 +9,8 @@ const NotFound = () => {
       <div style={{
         textAlign: 'center',
         padding: '5rem 2rem',
-        backgroundColor: '#ffffff',
         borderRadius: '8px',
-        border: '1px solid #e2e8f0',
-        boxShadow: '0 4px 15px rgba(15, 23, 42, 0.04)',
+        border: 'none',
         maxWidth: '640px',
         margin: '2rem auto'
       }}>
@@ -32,12 +30,11 @@ const NotFound = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.5rem',
-            backgroundColor: '#0f172a',
-            color: '#c5a059',
-            padding: '0.85rem 1.75rem',
-            borderRadius: '4px',
+            background: '#0f172a',
+            color: '#fff',
+            padding: '15px 20px',
             textDecoration: 'none',
-            fontWeight: '700'
+            fontWeight: '500'
           }}
         >
           <FiHome /> Return to Homepage

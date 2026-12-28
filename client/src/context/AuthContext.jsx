@@ -6,6 +6,7 @@ import { useApp } from './AppContext';
 const AuthContext = createContext();
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+const AUTH_API_URL = `${API_URL}/api/users`;
 const STORAGE_USER_KEY = 'user';
 const UPLOAD_FIELD_NAME = 'image';
 
@@ -41,7 +42,7 @@ export const AuthProvider = ({ children }) => {
    // getcurrentuser
   const getcurrentuser = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/users/me`, {
+      const res = await fetch(`${AUTH_API_URL}/me`, {
         method: 'GET',
         credentials: 'include',
       });
@@ -58,7 +59,7 @@ export const AuthProvider = ({ children }) => {
   // fetchallusers 
   const fetchallusers = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/users`, {
+      const res = await fetch(`${AUTH_API_URL}`, {
         method: 'GET',
         credentials: 'include',
       });
@@ -77,7 +78,7 @@ export const AuthProvider = ({ children }) => {
 
     try {
       const isFormData = payload instanceof FormData;
-      const res = await fetch(`${API_URL}/api/users/register`, {
+      const res = await fetch(`${AUTH_API_URL}/register`, {
         method: 'POST',
         credentials: 'include',
         headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
@@ -106,7 +107,7 @@ export const AuthProvider = ({ children }) => {
     setLoadButton(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/users/login`, {
+      const res = await fetch(`${AUTH_API_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -134,7 +135,7 @@ export const AuthProvider = ({ children }) => {
     setLoadButton(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/users/logout`, {
+      const res = await fetch(`${AUTH_API_URL}/logout`, {
         method: 'POST',
         credentials: 'include',
       });

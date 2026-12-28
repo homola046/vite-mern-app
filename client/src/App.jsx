@@ -13,12 +13,16 @@ import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
 import NotFound from './pages/NotFound';
 
-import Spinner from './components/UI/Spinner';
-
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <Navigate to="/login" replace />;
   if (!user) return <Navigate to="/login" replace />;
+  return children;
+};
+
+const AuthGuard = ({ children }) => {
+  const { user } = useAuth();
+  if (user) return <Navigate to="/dashboard" replace />;
   return children;
 };
 
@@ -34,33 +38,39 @@ function App() {
               <ProtectedRoute>
                 <Products />
               </ProtectedRoute>
-          } />
+          }/>
           <Route 
             path="/products/:id" 
             element={
               <ProtectedRoute>
                  <DetailProduct />
               </ProtectedRoute>
-          } />
+          }/>
           <Route path="/cart" element={<Cart />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={
+            <AuthGuard>
+              <Login />
+            </AuthGuard>
+          }/>
+          <Route path="/register" element={
+            <AuthGuard>
+              <Register />
+            </AuthGuard>
+          }/>
           <Route
             path="/dashboard"
             element={
               <ProtectedRoute>
                 <Dashboard />
               </ProtectedRoute>
-            }
-          />
+          }/>
           <Route
             path="/users"
             element={
               <ProtectedRoute>
                 <Users />
               </ProtectedRoute>
-            }
-          />
+          }/>
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

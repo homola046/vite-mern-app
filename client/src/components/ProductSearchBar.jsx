@@ -15,7 +15,7 @@ const ProductSearchBar = ({ search, setSearch }) => {
           border: '1px solid #cbd5e1',
           borderRadius: '4px',
           fontSize: '0.95rem',
-          backgroundColor: '#ffffff',
+          background: '#f8fafc',
           color: '#0f172a',
           outline: 'none',
           boxSizing: 'border-box',

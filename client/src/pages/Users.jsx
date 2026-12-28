@@ -20,11 +20,7 @@ const Users = () => {
   return (
     <Wrapper>
         <div style={{
-                backgroundColor: '#ffffff',
                 padding: '2rem',
-                borderRadius: '8px',
-                border: '1px solid #e2e8f0',
-                boxShadow: '0 4px 15px rgba(15, 23, 42, 0.04)'
             }}>
             <div style={{
                 display: 'flex',
@@ -34,13 +30,13 @@ const Users = () => {
                 paddingBottom: '0.85rem',
                 marginBottom: '0.75rem'
             }}>
-                <FiUsers size={24} color="#0f172a" />
+                <FiUsers size={50} color="#0f172a" />
                 <h2 style={{ margin: 0, color: '#0f172a', fontSize: '1.65rem' }}>
                     Registered Client Directory ({users?.length || 0})
                 </h2>
             </div>
             <p style={{ margin: '0 0 2rem 0', color: '#64748b' }}>
-                Complete roster of Aurelia Electro members stored in MongoDB.
+                Complete roster of Undercode Artist members stored in MongoDB.
             </p>
 
             {!users || users.length === 0 ? (
@@ -57,14 +53,14 @@ const Users = () => {
                     <div
                         key={u._id}
                         style={{
-                            border: '1px solid #e2e8f0',
+                            background: '#f8fafc',
+                            border: '1px dashed #999',
                             borderRadius: '6px',
                             padding: '1.5rem',
                             display: 'flex',
                             flexDirection: 'column',
                             alignItems: 'center',
                             textAlign: 'center',
-                            backgroundColor: '#f8fafc'
                         }}
                     >
                     <img

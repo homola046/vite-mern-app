@@ -9,10 +9,10 @@ const ProductMenu = ({ search, setSearch, categories, selectedCategory, setSelec
       alignItems: 'center',
       gap: '1.25rem',
       flexWrap: 'wrap',
-      backgroundColor: '#ffffff',
+      background: '#f8fafc',
       padding: '1.25rem',
       borderRadius: '6px',
-      border: '1px solid #e2e8f0',
+      border: '1px dashed #999',
       marginBottom: '2rem',
       boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
     }}>

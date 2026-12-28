@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FiUser, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+
 import AccountDropdown from './AccountDropdown';
+
+import { FiUser, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 
 const AccountButton = () => {
   const { user } = useAuth();
@@ -32,7 +34,7 @@ const AccountButton = () => {
             alignItems: 'center',
             gap: '8px',
             padding: '9px 18px',
-            backgroundColor: '#0F172A',
+            background: '#0F172A',
             color: '#FDFBF7',
             border: '1px solid #0F172A',
             borderRadius: '6px',

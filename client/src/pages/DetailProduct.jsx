@@ -3,16 +3,16 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import productsData from '../data/products.json';
 
+import { useApp } from '../context/AppContext';
 import { useCart } from '../context/CartContext';
 
 import { Wrapper } from '../layout/Wrapper';
 import Loader from '../components/UI/Loader';
 
 import { FiArrowLeft, FiStar, FiShoppingCart, FiCheck } from 'react-icons/fi';
-import { useAuth } from '../context/AuthContext';
 
 const DetailProduct = () => {
-  const { showAuthToast } = useAuth();
+  const { showToast } = useApp();
   const { id } = useParams();
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
@@ -31,8 +31,8 @@ const DetailProduct = () => {
   const handleAdd = () => {
     addItem(product);
     setAdded(true);
-    showAuthToast('success', `${product.name} was added to cart!`);
-    setTimeout(() => setAdded(false), 700);
+    showToast('success', `${product.name} was added to cart!`);
+    setTimeout(() => setAdded(false), 1000);
   };
 
   if (!product) {
@@ -40,7 +40,7 @@ const DetailProduct = () => {
       <div style={{
         textAlign: 'center',
         padding: '4rem 2rem',
-        background: '#fff',
+        background: '#f8fafc',
         borderRadius: '8px',
       }}>
         <h2 style={{ color: '#0f172a', margin: '0 0 0.75rem 0' }}>Instrument Not Found</h2>
@@ -83,54 +83,59 @@ const DetailProduct = () => {
             </Link>
 
             <div style={{
-                background: '#fff',
-                border: '1px solid #999',
+                background: '#f8fafc',
+                minHeight: '200px',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
                 borderRadius: '8px',
-                padding: '10px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: '2.5rem',
-                boxShadow: '0 8px 25px rgba(15, 23, 42, 0.06)'
+                border: '1px dashed #999',
+                gap: '50px',
             }}>
                 <div style={{ width: '50%', position: 'relative' }}>
-                {product.badge && (
-                    <span style={{
-                        position: 'absolute',
-                        top: '12px',
-                        left: '12px',
-                        background: '#0f172a',
-                        color: '#c5a059',
-                        padding: '5px 10px',
-                        fontSize: '12px',
-                        letterSpacing: '0.5px',
-                        borderRadius: '3px',
-                        textTransform: 'uppercase',
-                    }}>
-                        {product.badge}
-                    </span>
-                )}
                 {imgLoaded ? (
-                        <Loader text="Loading image..." />
+                    <Loader text="Loading image..." />
                 ) : (
-                    <img
-                        src={product.image}
-                        alt={product.name}
-                        style={{
-                            width: '100%',
-                            minWidth: '280px',
-                            objectFit: 'cover',
-                            borderRadius: '6px',
-                            border: '1px solid #f1f5f9',
-                            display: 'block'
-                        }}
-                    />
+                    <div style={{ padding: '10px' }}>
+                        {product.badge && (
+                            <span style={{
+                                position: 'absolute',
+                                top: '12px',
+                                left: '12px',
+                                background: '#0f172a',
+                                color: '#b45309',
+                                padding: '5px 10px',
+                                fontSize: '12px',
+                                letterSpacing: '0.5px',
+                                borderRadius: '3px',
+                                textTransform: 'uppercase',
+                            }}>
+                                {product.badge}
+                            </span>
+                        )}
+                        <img
+                            src={product.image}
+                            alt={product.name}
+                            style={{
+                                width: '100%',
+                                minWidth: '280px',
+                                objectFit: 'cover',
+                                borderRadius: '6px',
+                                border: '1px solid #999',
+                                display: 'block'
+                            }}
+                        />
+                    </div>
                 )}
                 </div>
 
-                <div style={{ width: '90%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
+                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div style={{
+                    padding: '10px'
+                }}>
                     <span style={{
-                        color: '#c5a059',
+                        color: '#b45309',
                         fontWeight: '700',
                         textTransform: 'uppercase',
                         letterSpacing: '1px',
@@ -148,7 +153,7 @@ const DetailProduct = () => {
                         <span style={{ color: '#64748b', fontSize: '0.9rem' }}>(Verified Engineer Rating)</span>
                     </div>
 
-                    <p style={{ color: '#334155', fontSize: '13px', lineHeight: '1.75', marginBottom: '1rem' }}>
+                    <p style={{ color: '#334155', fontSize: '13px', marginBottom: '1rem' }}>
                         {product.description}
                     </p>
 
@@ -158,30 +163,30 @@ const DetailProduct = () => {
                         margin: '0 0 2rem 0',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '0.6rem',
+                        gap: '5px',
                         color: '#475569',
                         fontSize: '12px'
                     }}>
                     <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <FiCheck color="#16a34a" /> In stock at our central showroom for immediate dispatch
+                        <FiCheck color="green" /> In stock at our central showroom for immediate dispatch
                     </li>
                     <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <FiCheck color="#16a34a" /> Includes individual factory calibration certificate
+                        <FiCheck color="green" /> Includes individual factory calibration certificate
                     </li>
                     <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <FiCheck color="#16a34a" /> Covered by our 5-year extended Aurelia warranty
+                        <FiCheck color="green" /> Covered by our 5-year extended Aurelia warranty
                     </li>
                     </ul>
                 </div>
 
                 <div style={{
                     borderTop: '1px solid #e2e8f0',
-                    paddingTop: '1.5rem',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     flexWrap: 'wrap',
-                    gap: '1rem'
+                    gap: '1rem',
+                    padding: '10px'
                 }}>
                     <div>
                     <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>

@@ -111,13 +111,11 @@ const Register = () => {
             maxWidth: '540px',
             minWidth: '330px',
             margin: '1rem auto',
-            backgroundColor: '#ffffff',
             padding: '0 15px',
             borderRadius: '8px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 10px 25px rgba(15, 23, 42, 0.08)'
+            border: 'none',
         }}>
-            <div style={{ textAlign: 'center', marginBottom: '2rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '1.25rem' }}>
+            <div style={{ textAlign: 'center', marginBottom: '2rem', paddingBottom: '1.25rem' }}>
                 <h2 style={{ margin: '0 0 0.4rem 0', color: '#0f172a', fontSize: '20px' }}>Client Registration</h2>
                 <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>Establish your personal profile at UNDERCODE Artist</p>
                 <div style={{
